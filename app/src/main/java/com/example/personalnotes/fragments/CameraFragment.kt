@@ -19,7 +19,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.OptIn
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
@@ -119,6 +122,9 @@ class CameraFragment : Fragment() {
 
         mBinding?.moustachefilter?.setOnClickListener {
             isMoustacheEnabled = !isMoustacheEnabled
+            mBinding?.faceOverlay?.moustache =
+                BitmapFactory.decodeResource(resources, R.drawable.moustache_medium)
+
 
             Toast.makeText(
                 requireContext(),
@@ -156,17 +162,17 @@ class CameraFragment : Fragment() {
 
     private fun rotateBitmapIfRequired(bitmap: Bitmap, uri: Uri): Bitmap {
         val inputStream = requireContext().contentResolver.openInputStream(uri) ?: return bitmap
-        val exif = androidx.exifinterface.media.ExifInterface(inputStream)
+        val exif = ExifInterface(inputStream)
 
         val rotation = when (
             exif.getAttributeInt(
-                androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION,
-                androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
             )
         ) {
-            androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90
-            androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180
-            androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
             else -> 0
         }
 
@@ -180,8 +186,7 @@ class CameraFragment : Fragment() {
         )
     }
 
-
-
+    @OptIn(ExperimentalGetImage::class)
     private fun bindCameraUseCases() {
         val binding = mBinding ?: return
         if (!::cameraProvider.isInitialized) return
@@ -189,6 +194,40 @@ class CameraFragment : Fragment() {
         preview = Preview.Builder().build().also {
             it.setSurfaceProvider(binding.viewFinder.surfaceProvider)
         }
+        val imageAnalysis = ImageAnalysis.Builder()
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .build()
+        imageAnalysis.setAnalyzer(cameraExecutor) { imageProxy ->
+
+            if (lensFacing != CameraSelector.LENS_FACING_FRONT || !isMoustacheEnabled) {
+                imageProxy.close()
+                return@setAnalyzer
+            }
+
+            val mediaImage = imageProxy.image ?: run {
+                imageProxy.close()
+                return@setAnalyzer
+            }
+
+            val image =
+                InputImage.fromMediaImage(
+                    mediaImage,
+                    imageProxy.imageInfo.rotationDegrees
+                )
+
+            faceDetector.process(image)
+                .addOnSuccessListener { faces ->
+                    if (faces.isNotEmpty()) {
+                        mBinding?.faceOverlay?.face = faces[0]
+                        mBinding?.faceOverlay?.invalidate()
+                    }
+                }
+                .addOnCompleteListener {
+                    imageProxy.close()
+                }
+        }
+
+
 
         imageCapture = ImageCapture.Builder().build()
 
@@ -196,11 +235,12 @@ class CameraFragment : Fragment() {
 
         try {
             cameraProvider.unbindAll()
-            cameraProvider.bindToLifecycle(viewLifecycleOwner, cameraSelector, preview, imageCapture)
+            cameraProvider.bindToLifecycle(viewLifecycleOwner, cameraSelector, preview, imageCapture,imageAnalysis)
         } catch (e: Exception) {
             Log.e(TAG, "Use case binding failed", e)
         }
     }
+
 
     private fun takePhoto() {
         val imageCapture = imageCapture ?: return
