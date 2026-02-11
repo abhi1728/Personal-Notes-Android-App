@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_margin="10dp"
+    app:cardBackgroundColor="@color/card_background"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp"
+    android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp"
+        tools:context=".fragments.NotesViewFragment">
+
+        <!-- Top controls -->
+        <ImageView
+            android:id="@+id/img_fav"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_margin="8dp"
+            android:contentDescription="Fav"
+            android:src="@drawable/star_off"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/camera_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="7dp"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintEnd_toStartOf="@+id/img_fav"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/camera_icon" />
+
+        <EditText
+            android:id="@+id/edit_note_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"
+            android:background="@null"
+            android:fontFamily="@font/montserrat_medium"
+            android:text="Note Title"
+            android:textColor="#333"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@+id/camera_icon"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+            <requestFocus />
+        </EditText>
+
+        <!-- Description -->
+        <EditText
+            android:id="@+id/edit_note_desc"
+            android:layout_width="0dp"
+            android:scrollbars="vertical"
+            android:inputType="textAutoCorrect|textMultiLine"
+            android:layout_height="0dp"
+            android:layout_margin="8dp"
+            android:layout_marginTop="12dp"
+            android:background="@null"
+            android:ellipsize="end"
+            android:fontFamily="@font/montserrat_semibold"
+            android:gravity="start|top"
+            android:maxLines="30"
+            android:text="Note Description ..."
+            android:textColor="@color/text_secondary"
+            android:textSize="18sp"
+            app:layout_constraintBottom_toTopOf="@+id/description_guideline"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/edit_note_title" />
+
+        <!-- Guideline to separate description from image list -->
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/description_guideline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.4" />
+
+        <!-- Horizontal Image RecyclerView -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/image_recycler_view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="5dp"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintBottom_toTopOf="@+id/bottom_barrier"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/description_guideline"
+            tools:listitem="@layout/item_image" />
+
+        <!-- Bottom decorative images and buttons -->
+        <Button
+            android:id="@+id/btn_save_note"
+            android:layout_width="90dp"
+            android:layout_height="35dp"
+            android:layout_margin="16dp"
+            android:background="@drawable/mybutton"
+            android:backgroundTint="@color/save_green"
+            android:fontFamily="@font/montserrat_bold2"
+            android:text="Save"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <ImageView
+            android:id="@+id/image_delete"
+            android:layout_width="31dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginBottom="16dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/btn_save_note"
+            app:srcCompat="@drawable/delete_1487_svgrepo_com" />
+
+        <ImageView
+            android:id="@+id/imagePencil"
+            android:layout_width="174dp"
+            android:layout_height="178dp"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:srcCompat="@drawable/penwoman" />
+
+        <ImageView
+            android:id="@+id/imageStar1"
+            android:layout_width="100dp"
+            android:layout_height="105dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="168dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:srcCompat="@drawable/vecteezy_doodle_set_of_vector_stars_sparkle_icon_clean_surface_icon_6959277" />
+
+        <ImageView
+            android:id="@+id/imageStar2"
+            android:layout_width="73dp"
+            android:layout_height="65dp"
+            android:layout_marginBottom="80dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/imagePencil"
+            app:srcCompat="@drawable/vecteezy_doodle_set_of_vector_stars_sparkle_icon_clean_surface_icon_6959277" />
+
+        <!-- Barrier to keep content above the bottom elements -->
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/bottom_barrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="top"
+            app:constraint_referenced_ids="btn_save_note, image_delete, imagePencil,imageStar1,imageStar2" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.cardview.widget.CardView>
